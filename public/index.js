@@ -40,7 +40,6 @@ let controller;
 let frame;
 let activeWisp = null;
 let lastHealthCheck = 0;
-let healthTimer = null;
 let busy = false;
 
 function setStatus(message, state = "checking") {
@@ -186,8 +185,13 @@ async function testAndConnect(url, skipHandshake = false) {
   activeWisp = tested.url;
   lastHealthCheck = Date.now();
   try { localStorage.setItem("dexx-engine-wisp", activeWisp); } catch {}
-  if (select.querySelector('option[value="' + CSS.escape(activeWisp) + '"]')) {
+  if (WISP_POOL.includes(activeWisp)) {
     select.value = activeWisp;
+    customInput.hidden = true;
+  } else {
+    select.value = "custom";
+    customInput.hidden = false;
+    customInput.value = activeWisp;
   }
   setStatus("Connected · " + new URL(activeWisp).host + " · " + tested.latency + " ms", "connected");
   return tested;
@@ -200,11 +204,12 @@ async function connectAutomatically(exclude = []) {
   lastHealthCheck = Date.now();
   try { localStorage.setItem("dexx-engine-wisp", activeWisp); } catch {}
   select.value = activeWisp;
+  customInput.hidden = true;
   setStatus("Connected · " + new URL(activeWisp).host + " · " + tested.latency + " ms", "connected");
   return tested;
 }
 
-async function runWithBusy(button, task) {
+async function runWithBusy(task) {
   if (busy) return;
   busy = true;
   connectButton.disabled = true;
@@ -275,10 +280,10 @@ document.querySelectorAll("[data-url]").forEach((button) => {
 select.addEventListener("change", () => {
   customInput.hidden = select.value !== "custom";
   if (select.value === "auto" || select.value === "custom") return;
-  runWithBusy(connectButton, () => testAndConnect(select.value));
+  runWithBusy(() => testAndConnect(select.value));
 });
 
-connectButton.addEventListener("click", () => runWithBusy(connectButton, async () => {
+connectButton.addEventListener("click", () => runWithBusy(async () => {
   if (select.value === "auto") {
     await connectAutomatically();
   } else {
@@ -287,7 +292,7 @@ connectButton.addEventListener("click", () => runWithBusy(connectButton, async (
   }
 }));
 
-scanButton.addEventListener("click", () => runWithBusy(scanButton, () => connectAutomatically()));
+scanButton.addEventListener("click", () => runWithBusy(() => connectAutomatically()));
 
 async function waitForServiceWorker(registration) {
   await navigator.serviceWorker.ready;
@@ -324,13 +329,19 @@ async function init() {
   activeWisp = initial.url;
   lastHealthCheck = Date.now();
   try { localStorage.setItem("dexx-engine-wisp", activeWisp); } catch {}
-  select.value = activeWisp;
+  if (WISP_POOL.includes(activeWisp)) {
+    select.value = activeWisp;
+  } else {
+    select.value = "custom";
+    customInput.hidden = false;
+    customInput.value = activeWisp;
+  }
   setStatus("Connected · " + new URL(activeWisp).host + " · " + initial.latency + " ms", "connected");
 
   frame = controller.createFrame(iframe);
-  healthTimer = setInterval(() => {
+  setInterval(() => {
     if (!busy && activeWisp && Date.now() - lastHealthCheck >= HEALTH_INTERVAL) {
-      runWithBusy(connectButton, ensureRelayHealthy);
+      runWithBusy(ensureRelayHealthy);
     }
   }, 15_000);
 }
