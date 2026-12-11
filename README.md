@@ -1,74 +1,58 @@
-<p align="center"><img src="https://raw.githubusercontent.com/MercuryWorkshop/scramjet/main/assets/scramjet.png" height="200"></p>
+# DexX Engine
 
-<h1 align="center">Scramjet Demo</h1>
+DexX Engine is a static Scramjet 2.x browser proxy frontend. It uses external Wisp relays and does not run a Wisp server, Node backend, Pages Function, or Worker request handler.
 
-The demo implementation of <a href="https://github.com/MercuryWorkshop/scramjet">Scramjet</a>, the most advanced web proxy.
+## Stack
 
-<a href="https://github.com/MercuryWorkshop/scramjet">Scramjet</a> is an experimental interception based web proxy designed with security, developer friendliness, and performance in mind. This project is made to evade internet censorship and bypass arbitrary web browser restrictions.
+- Scramjet: 2.1.0
+- Scramjet Controller: 0.1.0
+- Libcurl transport: 2.0.6
+- Vite static build
+- Cloudflare Workers Static Assets (no Functions)
 
-#### Refer to <a href="https://github.com/HeyPuter/browser.js">browser.js</a> where this project will now receive updates outside of just bypassing internet censorship.
+## Development
 
-## Supported Sites
+Requires Node.js 20+.
 
-Scramjet has CAPTCHA support! Some of the popular websites that Scramjet supports include:
-
-- [Google](https://google.com)
-- [Twitter](https://twitter.com)
-- [Instagram](https://instagram.com)
-- [Youtube](https://youtube.com)
-- [Spotify](https://spotify.com)
-- [Discord](https://discord.com)
-- [Reddit](https://reddit.com)
-- [GeForce NOW](https://play.geforcenow.com/)
-
-Ensure you are not hosting on a datacenter IP for CAPTCHAs to work reliably along with YouTube. Heavy amounts of traffic will make some sites NOT work on a single IP. Consider rotating IPs or routing through Wireguard using a project like <a href="https://github.com/whyvl/wireproxy">wireproxy</a>.
-
-## Setup / Usage
-
-You will need Node.js 16.x (and above) and Git installed; below is an example for Debian/Ubuntu setup.
-
-```
-sudo apt update
-sudo apt upgrade
-sudo apt install curl git nginx
-
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
-
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-
-nvm install 20
-nvm use 20
-
-git clone https://github.com/MercuryWorkshop/Scramjet-App
-cd Scramjet-App
+```sh
+npm install
+npm run dev
 ```
 
-Install dependencies
+## Build
 
-```
-pnpm install
-```
-
-Run the server
-
-```
-pnpm start
+```sh
+npm run build
 ```
 
-Resources for self-hosting:
+The complete static site is written to `dist/`. The Vite build copies the Scramjet core and controller browser assets into `dist/scramjet/` and `dist/controller/`.
 
-- https://github.com/nvm-sh/nvm
-- https://docs.titaniumnetwork.org/guides/nginx/
-- https://docs.titaniumnetwork.org/guides/vps-hosting/
-- https://docs.titaniumnetwork.org/guides/dns-setup/
+## Deploy to Cloudflare Workers
 
-### HTTP Transport
+Authenticate Wrangler with a Cloudflare API token, then run:
 
-The example uses [libcurl-transport](https://github.com/MercuryWorkshop/libcurl-transport) to fetch proxied data encrypted.
+```sh
+npm run deploy
+```
 
-You may also want to use [epoxy-transport](https://github.com/MercuryWorkshop/epoxy-transport), a different way of fetching encrypted data.
+The `wrangler.jsonc` file declares only an `assets.directory`. It intentionally has no `main`, Worker script, Functions directory, API route, or server-side handler. Wrangler deploys the contents of `dist/` as static assets only.
 
-This example also now uses [wisp-js/server](https://www.npmjs.com/package/@mercuryworkshop/wisp-js) instead of the now outdated wisp-server-node. Please note that this can also be replaced with other wisp implementations like [wisp-server-python](https://github.com/MercuryWorkshop/wisp-server-python) which is highly recommended for production.
+For Git-connected Workers Builds, use:
 
-See the [bare-mux](https://github.com/MercuryWorkshop/bare-mux) documentation for more information.
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+- Root directory: repository root
+
+## Wisp relays
+
+DexX includes the 16 public Wisp endpoints supplied for this project. On startup it checks WebSocket availability, then verifies candidates by making a real HTTPS request through the Libcurl transport. Auto mode selects the fastest relay that passes both checks. The selected relay is saved in local storage.
+
+You can choose a relay manually or enter a custom `wss://` endpoint. DexX periodically checks the active relay and tries another configured endpoint if it stops passing the tunnel test.
+
+These are third-party public relays, not infrastructure operated by DexX. They can go offline, change behavior, or log connection metadata. Use relays you trust and avoid sending sensitive information through public services.
+
+## Notes
+
+- The service worker must be served from the site root over HTTPS.
+- Scramjet core, controller assets, and WASM are hosted on the same origin as DexX.
+- The external Wisp server must support the Wisp protocol and permit browser WebSocket connections.

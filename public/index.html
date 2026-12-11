@@ -1,66 +1,82 @@
 <!doctype html>
-<html>
-	<head>
-		<meta charset="utf-8" />
-		<meta
-			name="viewport"
-			content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
-		/>
-		<title>Scramjet</title>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1020" />
+    <meta name="description" content="DexX Engine — a fast browser powered by Scramjet." />
+    <title>DexX Engine</title>
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="/index.css" />
+    <script src="/scramjet/scramjet.js"></script>
+    <script src="/controller/controller.api.js"></script>
+    <script type="module" src="/index.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="DexX home">
+          <span class="brand-mark">D</span>
+          <span>DexX <strong>Engine</strong></span>
+        </a>
+        <div class="engine-tag"><span class="pulse"></span> SCRAMJET 2.1</div>
+      </header>
 
-		<link rel="shortcut icon" content="favicon.webp" />
-	
-		<script src="/scram/scramjet.all.js"></script>
-		<script src="/baremux/index.js"></script>
-		
-		<link rel="stylesheet" href="index.css" />
-		<script src="register-sw.js" defer></script>
-		<script src="search.js" defer></script>
-		<script src="index.js" defer></script>
-	</head>
+      <section class="browser-toolbar" aria-label="Browser controls">
+        <div class="nav-controls">
+          <button id="back" class="icon-button" type="button" aria-label="Back" title="Back">‹</button>
+          <button id="forward" class="icon-button" type="button" aria-label="Forward" title="Forward">›</button>
+          <button id="reload" class="icon-button" type="button" aria-label="Reload" title="Reload">↻</button>
+        </div>
+        <form id="address-form" class="address-form">
+          <span class="lock-icon">⌕</span>
+          <input id="address" type="text" autocomplete="off" spellcheck="false" placeholder="Search or enter a URL" />
+          <button type="submit" class="go-button">Go</button>
+        </form>
+      </section>
 
-	<body>
-		<div title="Scramjet Logo" class="flex-center logo-wrapper header-center">
-			<img class="logo" src="sj.png" alt="Scramjet" />
-			<h1>Scramjet | MW</h1>
-		</div>
-		<div class="flex-center desc left-margin">
-			<p>
-				Scramjet is an experimental interception based web proxy designed to
-				evade internet censorship, bypass arbitrary web browser restrictions and
-				innovate web proxy technologies.
-			</p>
-		</div>
+      <section class="relay-panel" aria-label="Wisp relay selection">
+        <div class="relay-heading">
+          <div>
+            <div class="relay-title">Network relay</div>
+            <div class="relay-subtitle">Choose a Wisp server or let DexX find the fastest working relay.</div>
+          </div>
+          <div id="connection-status" class="connection-status" data-state="checking" role="status" aria-live="polite">
+            Starting…
+          </div>
+        </div>
+        <div class="relay-controls">
+          <select id="wisp-select" aria-label="Wisp server">
+            <option value="auto">Auto — fastest working relay</option>
+          </select>
+          <input id="custom-wisp" type="url" placeholder="wss://your-wisp.example/wisp/" aria-label="Custom Wisp URL" hidden />
+          <button id="connect-wisp" class="secondary-button" type="button">Test &amp; connect</button>
+          <button id="scan-wisps" class="text-button" type="button">Find fastest</button>
+        </div>
+        <details class="relay-details">
+          <summary>Relay diagnostics <span id="relay-count">16 servers</span></summary>
+          <ul id="relay-results" class="relay-results"></ul>
+        </details>
+      </section>
 
-		<form id="sj-form" class="flex-center">
-			<input
-				id="sj-search-engine"
-				value="https://www.google.com/search?q=%s"
-				type="hidden"
-			/>
-			<input id="sj-address" type="text" placeholder="Search the web freely" />
-		</form>
-		<div class="desc left-margin">
-			<p id="sj-error"></p>
-			<pre id="sj-error-code"></pre>
-		</div>
-		<footer>
-			<div>
-				<a
-					title="The Mercury Workshop GitHub organization"
-					href="https://github.com/MercuryWorkshop"
-					>Mercury Workshop</a
-				>
-				<a
-					title="The example demo app for Scramjet"
-					href="https://github.com/MercuryWorkshop/Scramjet-Demo"
-					>GitHub</a
-				>
-				<a title="License information" href="credits.html">Credits</a>
-			</div>
-			<div>
-				<span>Scramjet &copy; MW 2025</span>
-			</div>
-		</footer>
-	</body>
+      <main class="browser-stage">
+        <div id="welcome" class="welcome">
+          <div class="welcome-orb">D</div>
+          <h1>Browse without the usual boundaries.</h1>
+          <p>Enter a website above. DexX routes traffic through your selected external Wisp relay.</p>
+          <div class="quick-links">
+            <button type="button" data-url="https://www.google.com">Google</button>
+            <button type="button" data-url="https://www.youtube.com">YouTube</button>
+            <button type="button" data-url="https://www.wikipedia.org">Wikipedia</button>
+          </div>
+        </div>
+        <iframe id="browser-frame" title="Proxied browser" allow="autoplay; fullscreen; clipboard-read; clipboard-write"></iframe>
+      </main>
+
+      <footer class="footer">
+        <span>DexX Engine</span>
+        <span>External Wisp relays · Static Cloudflare deployment</span>
+      </footer>
+    </div>
+  </body>
 </html>
